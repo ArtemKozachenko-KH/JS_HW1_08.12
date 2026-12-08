@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Поиск фильмов</title>
+
+    <style>
+        body {
+            padding: 30px;
+            background-color: #141929;
+            color: aliceblue;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            
+        }
+
+        #movie {
+            background-color: #272d42;
+            border: 1px solid rgb(115, 120, 160);
+            border-radius: 10px;
+
+            margin-top: 20px;
+            display: flex;
+            gap: 20px;
+        }
+
+        img {
+            width: 250px;
+        }
+
+        input, button{
+            font-size:20px;
+        }
+
+    </style>
+</head>
+
+<body>
+
+    <h2>Поиск фильма</h2>
+
+    <input type="text" id="title" placeholder="Например: Avatar">
+
+    <button onclick="searchMovie()">
+        Найти
+    </button>
+
+    <div id="movie"></div>
+
+    <script>
+        document.addEventListener("keydown", function (event) {
+            if (event.key == "Enter") {
+                searchMovie();
+            }
+        })
+
+        async function searchMovie() {
+
+            let movieDiv = document.getElementById("movie");
+            movieDiv.innerHTML = `<h1>Поиск данных...</h1>`;
+            const title =
+                document.getElementById("title").value;
+
+            const response = await fetch(
+                `https://www.omdbapi.com/?t=${title}&apikey=e0d9d715`
+            );
+
+            if (response.status >= 500 && response.status < 600) {
+                movieDiv.innerHTML = `<h1>Ошибка на стороне сервера</h1>`
+                return;
+            }
+            if (response.status >= 400 && response.status < 500) {
+                movieDiv.innerHTML = `<h1>Ошибка на стороне клиента</h1>`
+                return;
+            }
+            const movie = await response.json();
+            if (movie.Response === "False") {
+                movieDiv.innerHTML = `<h1>Фильм, не найден.</h1>`
+                return;
+            }
+            movieDiv.innerHTML = `
+        <img src="${movie.Poster}">
+        <div>
+            <div>
+            <h3>${movie.Title}</h3>
+            <p><b>Год:</b> ${movie.Year}</p>
+            <p><b>Жанр:</b> ${movie.Genre}</p>
+            <p><b>Режиссер:</b> ${movie.Director}</p>
+            <p><b>IMDb:</b><span id = "rate">${movie.imdbRating}</span></p>
+            <p><b>Описание:</b> ${movie.Plot}</p>
+            <p><b>В ролях:</b> ${movie.Actors}</p>
+        </div>
+        <div>
+
+            <p><b>Год:</b> ${movie.Year}</p>
+            <p><b>Страна:</b> ${movie.Country}</p>
+            <p><b>Продолжительность:</b> ${movie.Runtime}</p>
+        </div>
+        </div>
+
+    `;
+            let rate = document.getElementById("rate");
+            if (movie.imdbRating >= 8) {
+                rate.style.color = "green";
+            }
+            else if (movie.imdbRating < 8 && movie.imdbRating >= 6) {
+                rate.style.color = "orange";
+            }
+            else {
+                rate.style.color = "red";
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>
+
+
+<!-- 
+Практическая работа. Использование внешнего API для поиска фильмов
+Задание:
+
+Создайте веб-страницу, которая позволяет пользователю искать информацию о фильмах с использованием стороннего API.
+
+Требования
+Создать текстовое поле для ввода названия фильма.
+Создать кнопку «Поиск».
+При нажатии на кнопку отправить запрос к API:
+
+
+https://www.omdbapi.com/?apikey=ВАШ_КЛЮЧ&t=НазваниеФильма
+Получить данные в формате JSON.
+Вывести на страницу:
+постер фильма;
+название;
+год выпуска;
+жанр;
+режиссера;
+рейтинг IMDb;
+краткое описание.
+Если фильм не найден, вывести сообщение: Фильм не найден
+
+
+Обработать возможные ошибки загрузки данных.
+
+
+Вывести список актеров фильма.
+
+Добавить возможность поиска по нажатию клавиши Enter.
+
+Изменить цвет рейтинга:
+  выше 8.0 - зеленый;
+ от 6.0 до 8.0 - оранжевый;
+ 
+ниже 6.0 - красный.
+Вывести год, страну производства и продолжительность фильма в отдельном блоке.
+Добавить индикатор загрузки «Поиск данных...».
+
+
+
+
+-->
